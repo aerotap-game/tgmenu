@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OggLead Hub</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root { --bg: #0f1115; --card: #181b22; --border: #262a34; --text: #ffffff; --sub: #9ca3af; --accent: #3b82f6; --green: #10b981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .top h1 { font-size: 20px; font-weight: 800; }
+    .top span { font-size: 12px; background: rgba(59,130,246,0.15); color: var(--accent); padding: 4px 10px; border-radius: 12px; font-weight: 600; }
+    .tabs { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 10px; font-size: 14px; font-weight: 600; color: var(--sub); border-radius: 9px; cursor: pointer; }
+    .tab.active { background: var(--accent); color: #fff; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card h3 { font-size: 16px; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: var(--sub); margin-bottom: 10px; line-height: 1.4; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat { background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; }
+    .stat small { display: block; font-size: 11px; color: var(--sub); }
+    .stat b { font-size: 16px; color: var(--green); }
+    .approaches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .app-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text); padding: 8px 4px; border-radius: 8px; font-size: 12px; text-align: center; cursor: pointer; }
+    .app-btn.done { background: rgba(16,185,129,0.2); border-color: var(--green); color: var(--green); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 4px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--sub); font-weight: 600; }
+    .niche-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; scrollbar-width: none; }
+    .niche-tabs::-webkit-scrollbar { display: none; }
+    .n-chip { background: var(--card); border: 1px solid var(--border); color: var(--sub); padding: 7px 12px; border-radius: 16px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .n-chip.active { background: #fff; color: #000; border-color: #fff; }
+    .tpl-text { background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; font-size: 13px; color: #e5e7eb; white-space: pre-wrap; margin-bottom: 10px; border: 1px solid var(--border); }
+    .copy-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <h1>OggLead Hub</h1>
+    <span>Цель: 140 000 ₽</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="openMain('trading', this)">Трейдинг</div>
+    <div class="tab" onclick="openMain('templates', this)">Шаблоны</div>
+  </div>
+
+  <!-- РАЗДЕЛ ТРЕЙДИНГ -->
+  <div id="trading">
+    <div class="card">
+      <h3>План на 07.12 (Понедельник)</h3>
+      <p class="sub">Биржевые пары (80%) • Без OTC • 8–9 подходов</p>
+      <div class="grid-2">
+        <div class="stat"><small>Старт / Цель (+50%)</small><b>2 450 → 3 676 ₽</b></div>
+        <div class="stat"><small>Базовая сделка</small><b>90 ₽ (+72 ₽/плюс)</b></div>
+      </div>
+      <small style="color: var(--sub);">Отмечай закрытые подходы (по 2 плюса = +144 ₽):</small>
+      <div class="approaches" id="app-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Сетка до 140 000 ₽ (до 28.12)</h3>
+      <table>
+        <tr><th>Дата</th><th>Цель</th><th>Баланс</th><th>Ставка</th></tr>
+        <tr><td>07.12</td><td>+50%</td><td>3 676 ₽</td><td>90 ₽</td></tr>
+        <tr><td>08.12</td><td>+50%</td><td>5 513 ₽</td><td>130 ₽</td></tr>
+        <tr><td>09.12</td><td>+50%</td><td>8 270 ₽</td><td>190 ₽</td></tr>
+        <tr><td>10–15.12</td><td>+35%</td><td>27 469 ₽</td><td>290–710 ₽</td></tr>
+        <tr><td>16–21.12</td><td>+25%</td><td>67 063 ₽</td><td>960–1880 ₽</td></tr>
+        <tr><td>22–28.12</td><td>+16%</td><td><b>140 854 ₽</b></td><td>2350–4250 ₽</td></tr>
+      </table>
+    </div>
+  </div>
+  <!-- РАЗДЕЛ ШАБЛОНЫ -->
+  <div id="templates" class="hidden">
+    <div class="niche-tabs">
+      <div class="n-chip active" onclick="filterTpl('tech', this)">Техника</div>
+      <div class="n-chip" onclick="filterTpl('resale', this)">Товарка / Ресейл</div>
+      <div class="n-chip" onclick="filterTpl('auto', this)">Автобизнес</div>
+      <div class="n-chip" onclick="filterTpl('push', this)">Дожим</div>
+    </div>
+
+    <!-- ТЕХНИКА -->
+    <div class="tpl-group" data-niche="tech">
+      <div class="card">
+        <h3>1-е касание • Магазины Apple и гаджетов</h3>
+        <p class="sub">Зачем: зацепить на видео-демо без ссылок и спама.</p>
+        <div class="tpl-text" id="t1">[Имя], здравствуйте! Делаю готовые мини-приложения в Telegram для магазинов техники: внутри удобный каталог с ценами, поиск и быстрая форма оценки Trade-In с переходом в чат менеджера. Могу скинуть короткое видео (30 сек), как это выглядит изнутри?</div>
+        <button class="copy-btn" onclick="copyText('t1', this)">Скопировать текст</button>
+      </div>
+
+      <div class="card">
+        <h3>2-е касание • Оффер с видео (800 + 200 BYN)</h3>
+        <p class="sub">Зачем: закрыть на сборку витрины (800 BYN) + перенос товаров (200 BYN).</p>
+        <div class="tpl-text" id="t2">Вот видео, как всё устроено для покупателя: витрина, поиск, расчёт Trade-In и переход в чат с готовым заказом. В рабочем варианте вместо схематичных иконок будут стоять реальные фото ваших товаров.
+
+По условиям:
+• Сборка и настройка под ваш бренд — 800 BYN (срок 2 дня).
+• Перенос всего вашего ассортимента с фото и ценами — +200 BYN (итого 1 000 BYN под ключ).
+
+Подскажите, передадите информацию руководителю или вы сами принимаете решение?</div>
+        <button class="copy-btn" onclick="copyText('t2', this)">Скопировать текст</button>
+      </div>
+
+      <div class="card">
+        <h3>Пакет «Сайт + ТГК» (1 500 BYN)</h3>
+        <p class="sub">Зачем: для крупных магазинов без сайта или со слабой упаковкой.</p>
+        <div class="tpl-text" id="t3">Здравствуйте! Предлагаю собрать для вашего магазина единую систему продаж под ключ за 1 500 BYN: продающий сайт-витрину + упакованный Telegram-канал с мини-приложением внутри (каталог, Trade-In, приём заказов). Срок запуска — 3–4 дня. Скинуть короткое видео (30 сек), как работает витрина?</div>
+        <button class="copy-btn" onclick="copyText('t3', this)">Скопировать текст</button>
+      </div>
+    </div>
+
+    <!-- ТОВАРКА / РЕСЕЙЛ -->
+    <div class="tpl-group hidden" data-niche="resale">
+      <div class="card">
+        <h3>1-е касание • Ресейл и одежда</h3>
+        <p class="sub">Зачем: решить боль постоянных вопросов «ещё в наличии?».</p>
+        <div class="tpl-text" id="t4">[Имя], привет! Увидел твой контакт в поиске по ресейлу. Делаю компактные мини-приложения прямо внутри Telegram: удобная витрина актуальных вещей в наличии с фильтрами по размерам и кнопкой брони сразу тебе в личку. Могу скинуть короткое видео (30 сек), как это выглядит?</div>
+        <button class="copy-btn" onclick="copyText('t4', this)">Скопировать текст</button>
+      </div>
+
+      <div class="card">
+        <h3>2-е касание • Оффер для ресейла (350 + 100 BYN)</h3>
+        <p class="sub">Зачем: быстрая продажа молодому селлеру (или 500 BYN для товарки).</p>
+        <div class="tpl-text" id="t5">Вот видео, как всё устроено для покупателя (вместо техники поставим твои фото вещей, размеры и цены).
+
+По условиям:
+• Сборка и запуск такого мини-магазина — 350 BYN (срок 1–2 дня).
+• Настройка и перенос всех твоих вещей в базу с фото и размерами — +100 BYN (итого 450 BYN под ключ).
+
+Запускаем?</div>
+        <button class="copy-btn" onclick="copyText('t5', this)">Скопировать текст</button>
+      </div>
+    </div>
+
+    <!-- АВТОБИЗНЕС -->
+    <div class="tpl-group hidden" data-niche="auto">
+      <div class="card">
+        <h3>1-е касание • Пригон, выкуп и СТО</h3>
+        <p class="sub">Зачем: предложить витрину авто в наличии и расчёт пригона/услуг.</p>
+        <div class="tpl-text" id="t6">[Имя], здравствуйте! Собираю компактные мини-приложения в Telegram для автобизнеса: внутри витрина авто в наличии и калькулятор расчёта пригона/выкупа. Ассортимент меняете сами через Google Таблицу, заявки сразу падают в чат менеджеров. Недавно делал такое для AUTOZAO — скинуть видео на 40 секунд?</div>
+        <button class="copy-btn" onclick="copyText('t6', this)">Скопировать текст</button>
+      </div>
+    </div>
+
+    <!-- ДОЖИМ -->
+    <div class="tpl-group hidden" data-niche="push">
+      <div class="card">
+        <h3>Дожим • Прочитал и молчит (24 часа)</h3>
+        <p class="sub">Зачем: вернуть в диалог без давления и навязчивости.</p>
+        <div class="tpl-text" id="t7">[Имя], здравствуйте! Подскажите, удалось ли глянуть сообщение/видео? Если сейчас неактуально — просто дайте знать, чтобы я не беспокоил.</div>
+        <button class="copy-btn" onclick="copyText('t7', this)">Скопировать текст</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+    if (tg) tg.expand();
+
+    const appList = document.getElementById('app-list');
+    let savedApps = JSON.parse(localStorage.getItem('ogg_apps') || '[]');
+
+    for (let i = 1; i <= 9; i++) {
+      const btn = document.createElement('div');
+      btn.className = 'app-btn' + (savedApps.includes(i) ? ' done' : '');
+      btn.textContent = i + ' подход' + (i === 9 ? ' (1+)' : ' (2+)');
+      btn.onclick = () => {
+        btn.classList.toggle('done');
+        if (btn.classList.contains('done')) savedApps.push(i);
+        else savedApps = savedApps.filter(x => x !== i);
+        localStorage.setItem('ogg_apps', JSON.stringify(savedApps));
+      };
+      appList.appendChild(btn);
+    }
+
+    function openMain(tab, el) {
+      document.getElementById('trading').classList.add('hidden');
+      document.getElementById('templates').classList.add('hidden');
+      document.getElementById(tab).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function filterTpl(niche, el) {
+      document.querySelectorAll('.n-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.tpl-group').forEach(g => {
+        g.classList.toggle('hidden', g.dataset.niche !== niche);
+      });
+    }
+
+    function copyText(id, btn) {
+      const text = document.getElementById(id).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = 'Скопировано!';
+        btn.style.background = '#10b981';
+        setTimeout(() => { btn.textContent = old; btn.style.background = ''; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
